@@ -1,9 +1,7 @@
 package com.test.noteapp
 
 import android.app.DatePickerDialog
-import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -21,7 +19,7 @@ import java.util.Calendar
 import java.util.Locale
 import kotlin.math.roundToInt
 import androidx.appcompat.app.AlertDialog
-
+import androidx.core.content.ContextCompat
 class Page3Fragment : Fragment() {
 
     lateinit var viewModel: MyViewModel
@@ -125,15 +123,7 @@ class Page3Fragment : Fragment() {
                         dp(16), dp(16), dp(16), dp(16)
                     )
 
-                    val background = GradientDrawable()
-
-                    background.setColor(
-                        Color.parseColor("#EDE7F6")
-                    )
-
-                    background.cornerRadius = dp(12).toFloat()
-
-                    noteCard.background = background
+                    noteCard.setBackgroundResource(R.drawable.bg_card)
 
                     val params = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
@@ -150,7 +140,10 @@ class Page3Fragment : Fragment() {
                     dateText.textSize = 16f
 
                     dateText.setTextColor(
-                        Color.parseColor("#512DA8")
+                        ContextCompat.getColor(
+                            requireContext(),
+                            R.color.primary
+                        )
                     )
 
                     dateText.setTypeface(null, Typeface.BOLD)
@@ -161,7 +154,10 @@ class Page3Fragment : Fragment() {
                     contentText.textSize = 16f
 
                     contentText.setTextColor(
-                        Color.parseColor("#333333")
+                        ContextCompat.getColor(
+                            requireContext(),
+                            R.color.text_primary
+                        )
                     )
 
                     contentText.setPadding(0, dp(8), 0, 0)
@@ -178,6 +174,24 @@ class Page3Fragment : Fragment() {
                     val editButton = Button(requireContext())
 
                     editButton.text = "Edit"
+                    editButton.isAllCaps = false
+                    editButton.textSize = 14f
+
+                    editButton.backgroundTintList = null
+
+                    editButton.setBackgroundResource(
+                        R.drawable.bg_secondary_button
+                    )
+
+                    editButton.setTextColor(
+                        ContextCompat.getColor(
+                            requireContext(),
+                            R.color.primary
+                        )
+                    )
+
+                    editButton.elevation = 0f
+                    editButton.stateListAnimator = null
 
                     val editParams = LinearLayout.LayoutParams(
                         0,
@@ -192,10 +206,24 @@ class Page3Fragment : Fragment() {
                     val deleteButton = Button(requireContext())
 
                     deleteButton.text = "Delete"
+                    deleteButton.isAllCaps = false
+                    deleteButton.textSize = 14f
+
+                    deleteButton.backgroundTintList = null
+
+                    deleteButton.setBackgroundResource(
+                        R.drawable.bg_delete_button
+                    )
 
                     deleteButton.setTextColor(
-                        Color.parseColor("#B00020")
+                        ContextCompat.getColor(
+                            requireContext(),
+                            R.color.danger
+                        )
                     )
+
+                    deleteButton.elevation = 0f
+                    deleteButton.stateListAnimator = null
 
                     deleteButton.layoutParams = LinearLayout.LayoutParams(
                         0,
