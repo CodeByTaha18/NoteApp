@@ -27,13 +27,18 @@ class Page2Fragment : Fragment() {
             R.layout.page2_fragment, container, false
         )
 
-        val valueView = v.findViewById<TextView>(R.id.textView)
+        val valueView = v.findViewById<TextView>(
+            R.id.textView
+        )
 
         val valueObserver = Observer<String> { newValue ->
-            valueView.text = newValue.toString()
+            valueView.text = "Selected date: $newValue"
         }
 
-        viewModel.value.observe(viewLifecycleOwner, valueObserver)
+        viewModel.selectedDate.observe(
+            viewLifecycleOwner,
+            valueObserver
+        )
 
         return v
     }
