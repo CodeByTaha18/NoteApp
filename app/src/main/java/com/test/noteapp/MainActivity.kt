@@ -40,12 +40,17 @@ class MainActivity : AppCompatActivity() {
         tabLayout.tabGravity = TabLayout.GRAVITY_FILL
 
         val viewPager = findViewById<ViewPager2>(R.id.pager)
-        val adapter = PageAdapter(this, 2)
+        val adapter = PageAdapter(this, 3)
 
         viewPager.adapter = adapter
 
         TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-            tab.text = "Page " + (position + 1)
+           tab.text = when(position){
+               0 -> "Select Date"
+               1 -> "Write Notes"
+               2 -> "Saved Notes"
+               else -> ""
+           }
         }.attach()
     }
 }
