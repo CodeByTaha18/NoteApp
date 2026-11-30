@@ -18,6 +18,11 @@ class MyViewModel : ViewModel() {
     val selectedDate: MutableLiveData<String>
         get() = _selectedDate
 
+    private val _notes = MutableLiveData<List<Note>>(emptyList())
+
+    val notes: MutableLiveData<List<Note>>
+        get() = _notes
+
     init {
         _value.value = "default"
 
@@ -25,5 +30,14 @@ class MyViewModel : ViewModel() {
             "dd/MM/yyyy",
             Locale.getDefault()
         ).format(Date())
+    }
+
+    fun addNote(date: String, text: String) {
+
+        val currentNotes = _notes.value.orEmpty()
+
+        val newNote = Note(date, text)
+
+        _notes.value = currentNotes + newNote
     }
 }
