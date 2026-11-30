@@ -3,6 +3,7 @@ package com.test.noteapp
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.UUID
 
 class NoteStorage(context: Context) {
 
@@ -19,6 +20,7 @@ class NoteStorage(context: Context) {
 
             val jsonObject = JSONObject()
 
+            jsonObject.put("id", note.id)
             jsonObject.put("date", note.date)
             jsonObject.put("text", note.text)
 
@@ -40,6 +42,8 @@ class NoteStorage(context: Context) {
 
         val jsonArray = JSONArray(savedNotes)
 
+        var needsMigration = false
+
         for (i in 0 until jsonArray.length()) {
 
             val jsonObject = jsonArray.getJSONObject(i)
@@ -47,7 +51,18 @@ class NoteStorage(context: Context) {
             val date = jsonObject.getString("date")
             val text = jsonObject.getString("text")
 
-            notes.add(Note(date, text))
+            var id = jsonObject.optString("id")
+
+            if (id.isBlank()) {
+                id = UUID.randomUUID().toString()
+                needsMigration = true
+            }
+
+            notes.add(Note(date, text, id))
+        }
+
+        if (needsMigration) {
+            saveNotes(notes)
         }
 
         return notes

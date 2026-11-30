@@ -46,6 +46,37 @@ class MyViewModel(application: Application) :
 
         val updatedNotes = currentNotes + newNote
 
+        updateStoredNotes(updatedNotes)
+    }
+
+    fun editNote(id: String, newText: String) {
+
+        val updatedNotes = _notes.value.orEmpty().map { note ->
+
+            if (note.id == id) {
+
+                note.copy(text = newText)
+
+            } else {
+
+                note
+            }
+        }
+
+        updateStoredNotes(updatedNotes)
+    }
+
+    fun deleteNote(id: String) {
+
+        val updatedNotes = _notes.value.orEmpty().filterNot {
+            it.id == id
+        }
+
+        updateStoredNotes(updatedNotes)
+    }
+
+    private fun updateStoredNotes(updatedNotes: List<Note>) {
+
         noteStorage.saveNotes(updatedNotes)
 
         _notes.value = updatedNotes

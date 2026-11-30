@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.roundToInt
+import androidx.appcompat.app.AlertDialog
 
 class Page3Fragment : Fragment() {
 
@@ -168,6 +169,53 @@ class Page3Fragment : Fragment() {
                     noteCard.addView(dateText)
                     noteCard.addView(contentText)
 
+                    val buttonLayout = LinearLayout(requireContext())
+
+                    buttonLayout.orientation = LinearLayout.HORIZONTAL
+
+                    buttonLayout.setPadding(0, dp(12), 0, 0)
+
+                    val editButton = Button(requireContext())
+
+                    editButton.text = "Edit"
+
+                    val editParams = LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1f
+                    )
+
+                    editParams.marginEnd = dp(8)
+
+                    editButton.layoutParams = editParams
+
+                    val deleteButton = Button(requireContext())
+
+                    deleteButton.text = "Delete"
+
+                    deleteButton.setTextColor(
+                        Color.parseColor("#B00020")
+                    )
+
+                    deleteButton.layoutParams = LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1f
+                    )
+
+                    editButton.setOnClickListener {
+                        showEditDialog(note)
+                    }
+
+                    deleteButton.setOnClickListener {
+                        showDeleteDialog(note)
+                    }
+
+                    buttonLayout.addView(editButton)
+                    buttonLayout.addView(deleteButton)
+
+                    noteCard.addView(buttonLayout)
+
                     notesContainer.addView(noteCard)
                 }
             }
@@ -270,6 +318,103 @@ class Page3Fragment : Fragment() {
         return view
     }
 
+    private fun showEditDialog(note: Note) {
+
+        val input = EditText(requireContext())
+
+        input.setText(note.text)
+
+        input.setSelection(input.text.length)
+
+        input.gravity = android.view.Gravity.TOP or
+                android.view.Gravity.START
+
+        input.inputType =
+            android.text.InputType.TYPE_CLASS_TEXT or
+                    android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+
+        input.minLines = 4
+
+        val container = LinearLayout(requireContext())
+
+        container.orientation = LinearLayout.VERTICAL
+
+        container.setPadding(
+            dp(24), dp(8), dp(24), 0
+        )
+
+        container.addView(
+            input,
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+
+        val dialog = AlertDialog.Builder(requireContext())
+            .setTitle("Edit Note")
+            .setMessage("Date: ${note.date}")
+            .setView(container)
+            .setPositiveButton("Save Changes", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+
+        dialog.show()
+
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener {
+
+                val updatedText = input.text.toString().trim()
+
+                if (updatedText.isEmpty()) {
+
+                    input.error = "Please enter a note"
+
+                } else if (updatedText == note.text) {
+
+                    Toast.makeText(
+                        requireContext(),
+                        "No changes made",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    dialog.dismiss()
+
+                } else {
+
+                    viewModel.editNote(note.id, updatedText)
+
+                    Toast.makeText(
+                        requireContext(),
+                        "Note updated successfully",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    dialog.dismiss()
+                }
+            }
+    }
+    private fun showDeleteDialog(note: Note) {
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Delete Note")
+            .setMessage(
+                "Are you sure you want to delete this note? " +
+                        "This action cannot be undone."
+            )
+            .setPositiveButton("Delete") { _, _ ->
+
+                viewModel.deleteNote(note.id)
+
+                Toast.makeText(
+                    requireContext(),
+                    "Note deleted successfully",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
     private fun dp(value: Int): Int {
         return (
                 value * resources.displayMetrics.density
