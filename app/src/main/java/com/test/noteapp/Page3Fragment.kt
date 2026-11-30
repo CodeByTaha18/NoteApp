@@ -4,9 +4,12 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
@@ -43,21 +46,40 @@ class Page3Fragment : Fragment() {
             R.id.emptyNotesText
         )
 
-        viewModel.notes.observe(viewLifecycleOwner) { notes ->
+        val searchInput = view.findViewById<EditText>(
+            R.id.searchInput
+        )
+
+        fun displayNotes() {
+
+            val allNotes = viewModel.notes.value.orEmpty()
+
+            val query = searchInput.text.toString().trim()
+
+            val filteredNotes = allNotes.filter { note ->
+                note.text.contains(query, ignoreCase = true)
+            }
 
             notesContainer.removeAllViews()
 
-            noteCount.text = "Total notes: ${notes.size}"
+            noteCount.text =
+                "Showing ${filteredNotes.size} of ${allNotes.size} notes"
 
-            if (notes.isEmpty()) {
+            if (filteredNotes.isEmpty()) {
 
                 emptyNotesText.visibility = View.VISIBLE
+
+                emptyNotesText.text = if (allNotes.isEmpty()) {
+                    "No saved notes yet"
+                } else {
+                    "No matching notes found"
+                }
 
             } else {
 
                 emptyNotesText.visibility = View.GONE
 
-                for (note in notes.asReversed()) {
+                for (note in filteredNotes.asReversed()) {
 
                     val noteCard = LinearLayout(requireContext())
 
@@ -95,9 +117,7 @@ class Page3Fragment : Fragment() {
                         Color.parseColor("#512DA8")
                     )
 
-                    dateText.setTypeface(
-                        null, Typeface.BOLD
-                    )
+                    dateText.setTypeface(null, Typeface.BOLD)
 
                     val contentText = TextView(requireContext())
 
@@ -117,6 +137,33 @@ class Page3Fragment : Fragment() {
                 }
             }
         }
+
+        viewModel.notes.observe(viewLifecycleOwner) {
+            displayNotes()
+        }
+
+        searchInput.addTextChangedListener(object : TextWatcher {
+
+            override fun beforeTextChanged(
+                s: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int
+            ) {
+            }
+
+            override fun onTextChanged(
+                s: CharSequence?,
+                start: Int,
+                before: Int,
+                count: Int
+            ) {
+                displayNotes()
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+            }
+        })
 
         return view
     }
