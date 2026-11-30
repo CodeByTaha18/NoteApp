@@ -1,12 +1,16 @@
 package com.test.noteapp
 
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class MyViewModel : ViewModel() {
+class MyViewModel(application: Application) :
+    AndroidViewModel(application) {
+
+    private val noteStorage = NoteStorage(application)
 
     private val _value = MutableLiveData<String>()
 
@@ -18,7 +22,9 @@ class MyViewModel : ViewModel() {
     val selectedDate: MutableLiveData<String>
         get() = _selectedDate
 
-    private val _notes = MutableLiveData<List<Note>>(emptyList())
+    private val _notes = MutableLiveData<List<Note>>(
+        noteStorage.loadNotes()
+    )
 
     val notes: MutableLiveData<List<Note>>
         get() = _notes
@@ -38,6 +44,10 @@ class MyViewModel : ViewModel() {
 
         val newNote = Note(date, text)
 
-        _notes.value = currentNotes + newNote
+        val updatedNotes = currentNotes + newNote
+
+        noteStorage.saveNotes(updatedNotes)
+
+        _notes.value = updatedNotes
     }
 }
